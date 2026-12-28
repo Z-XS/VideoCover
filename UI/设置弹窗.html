@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoCover 设置 - 精简版</title>
+  <style>
+    :root {
+      --bg-backdrop: rgba(15, 23, 42, 0.55);
+      --bg-window: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-hover: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --shadow-btn: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg-backdrop: rgba(2, 6, 23, 0.72);
+      --bg-window: #111827;
+      --bg-surface: #1e293b;
+      --bg-elevated: #1f2937;
+      --bg-hover: #293548;
+      --border-color: #2d3748;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --primary-border: rgba(59, 130, 246, 0.35);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, var(--bg-surface), var(--border-color));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--text-primary);
+      transition: background 0.25s ease;
+    }
+
+    .demo-bar {
+      margin-bottom: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-btn);
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.danger-outline {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    button.danger-outline:hover:not(:disabled) {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    button.icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    /* 设置弹窗 */
+    .settings-modal {
+      width: 600px;
+      background: var(--bg-window);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 卡片 */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-title svg {
+      color: var(--primary);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    /* 缓存路径框 */
+    .cache-path-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-window);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .path-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .folder-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .path-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .path-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: Consolas, "Microsoft YaHei UI", monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .path-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* 操作行 */
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-row {
+      background: var(--bg-window);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.18s;
+    }
+
+    .action-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .action-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .action-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 极简卸载区：仅放卸载按钮 */
+    .uninstall-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 2px;
+    }
+
+    /* 底部 */
+    .modal-footer {
+      padding: 13px 20px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 迁移缓存子弹窗 */
+    .sub-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-backdrop);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .sub-modal-backdrop.open {
+      display: flex;
+    }
+
+    .folder-modal {
+      width: 480px;
+      background: var(--bg-window);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    .tree-box {
+      background: var(--bg-window);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
+      height: 200px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .tree-item {
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .tree-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .tree-item.selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .input-row label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      background: var(--text-primary);
+      color: var(--bg-window);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 300;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-bar">
+    <button id="themeToggle">🌓 切换白天 / 黑夜主题</button>
+  </div>
+
+  <div class="settings-modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="modal-title">VideoCover 设置</div>
+          <div class="modal-subtitle">封面缓存管理与资源管理器封面刷新</div>
+        </div>
+      </div>
+      <button class="icon-btn" title="关闭">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- 当前封面缓存目录 -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            当前封面缓存目录
+          </div>
+          <span class="tag">首次启动自动记住</span>
+        </div>
+
+        <div class="cache-path-box">
+          <div class="path-left">
+            <div class="folder-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="path-label">当前生效缓存路径</div>
+              <div class="path-value" id="cachePathText">E:\newcache</div>
+            </div>
+          </div>
+          <div class="path-actions">
+            <span class="status-pill">● 正常读写</span>
+            <button class="primary" id="btnMigrate">迁移并保存缓存…</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 缓存清理与封面刷新 -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            缓存清理与封面刷新
+          </div>
+        </div>
+
+        <div class="action-list">
+          <div class="action-row">
+            <div>
+              <div class="action-name">清除全部缓存</div>
+              <div class="action-desc">清理仅影响本软件缓存，并定向刷新对应视频。</div>
+            </div>
+            <button id="btnClearCache">清除全部缓存</button>
+          </div>
+
+          <div class="action-row">
+            <div>
+              <div class="action-name">扫描文件夹并刷新视频封面</div>
+              <div class="action-desc">逐个检查所选文件夹内的视频，并强制刷新其资源管理器封面。</div>
+            </div>
+            <button id="btnScanRefresh">扫描并刷新封面</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卸载区：仅保留卸载按钮 -->
+      <div class="uninstall-row">
+        <button class="danger-outline" id="btnUninstall">卸载 VideoCover…</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 迁移缓存文件夹选择 -->
+  <div class="sub-modal-backdrop" id="folderModal">
+    <div class="folder-modal">
+      <div class="modal-header">
+        <div class="modal-title" style="font-size:14px;">选择新的封面缓存文件夹</div>
+        <button class="icon-btn" id="closeFolderModal">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 16px 18px;">
+        <div class="tree-box">
+          <div class="tree-item">📁 桌面</div>
+          <div class="tree-item">🖼 图库</div>
+          <div class="tree-item">☁ OneDrive</div>
+          <div class="tree-item">🎬 视频</div>
+          <div class="tree-item">📄 文档</div>
+          <div class="tree-item">⬇ 下载</div>
+          <div class="tree-item">💻 此电脑</div>
+          <div class="tree-item" style="padding-left: 26px;">💽 本地磁盘 (C:)</div>
+          <div class="tree-item selected" style="padding-left: 26px;">💽 新加卷 (E:) \ newcache</div>
+        </div>
+        <div class="input-row">
+          <label>文件夹(F):</label>
+          <input type="text" value="newcache" />
+          <button style="padding: 7px 10px;">新建文件夹(M)</button>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+        <button id="cancelFolderModal">取消</button>
+        <button class="primary" id="confirmFolderModal">确定并迁移</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const html = document.documentElement;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    });
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('btnClearCache').addEventListener('click', () => {
+      showToast('已清除本软件专属缓存，并定向刷新对应视频');
+    });
+    document.getElementById('btnScanRefresh').addEventListener('click', () => {
+      showToast('开始扫描文件夹并强制刷新资源管理器封面…');
+    });
+    document.getElementById('btnUninstall').addEventListener('click', () => {
+      showToast('触发卸载 VideoCover 流程（演示）');
+    });
+
+    const folderModal = document.getElementById('folderModal');
+    const cachePathText = document.getElementById('cachePathText');
+    document.getElementById('btnMigrate').addEventListener('click', () => folderModal.classList.add('open'));
+    const closeFolder = () => folderModal.classList.remove('open');
+    document.getElementById('closeFolderModal').addEventListener('click', closeFolder);
+    document.getElementById('cancelFolderModal').addEventListener('click', closeFolder);
+    document.getElementById('confirmFolderModal').addEventListener('click', () => {
+      closeFolder();
+      cachePathText.textContent = 'E:\\newcache_2026';
+      showToast('封面已复制并校验成功，已切换缓存目录并清理旧缓存');
+    });
+
+    document.querySelectorAll('.tree-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+      });
+    });
+  </script>
+</body>
+</html>
