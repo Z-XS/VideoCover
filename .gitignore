@@ -1,6 +1,7 @@
 # Build and package outputs
 /VideoCover-Portable/build/
 /VideoCover-Portable/dist/
+/UI/
 **/CMakeFiles/
 **/CMakeCache.txt
 **/cmake_install.cmake
