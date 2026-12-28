@@ -18,4 +18,4 @@ cd VideoCover-Portable
 build_portable.bat
 ```
 
-构建和打包产物会生成到 `VideoCover-Portable/dist/`，该目录不会提交到 Git 仓库。
+构建和打包产物会生成到 `VideoCover-Portable/dist/`。
