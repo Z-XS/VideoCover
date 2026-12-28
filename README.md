@@ -5,7 +5,6 @@ VideoCover 是一个 Windows 视频封面生成工具，支持从视频中截取
 ## 项目结构
 
 - `VideoCover-Portable/`：主程序、资源管理器缩略图扩展和构建脚本
-- `UI/`：界面设计稿与 Logo 资源
 
 ## 构建
 
